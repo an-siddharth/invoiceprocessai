@@ -1,6 +1,7 @@
 from app.agents.state import InvoiceAgentState
 from app.database.connection import SessionLocal
 from app.schemas.invoice import InvoiceData
+from app.database.models import InvoiceRecord
 
 from app.tools.extraction import extract_invoice_data
 from app.tools.validation import validate_invoice
@@ -78,3 +79,32 @@ def decision_node(state: InvoiceAgentState):
         "decision": "approval_required",
         "status": "pending_approval"
     }
+
+
+def save_invoice_node(state: InvoiceAgentState):
+    invoice = InvoiceData.model_validate(state["invoice_data"])
+
+    record = InvoiceRecord(
+        vendor_name=invoice.vendor_name,
+        invoice_number=invoice.invoice_number,
+        invoice_date=invoice.invoice_date,
+        due_date=invoice.due_date,
+        currency=invoice.currency,
+        subtotal=invoice.subtotal,
+        tax_amount=invoice.tax_amount,
+        total_amount=invoice.total_amount,
+        purchase_order_number=invoice.purchase_order_number,
+        status=state["status"],
+    )
+
+    with SessionLocal() as db:
+        try:
+            db.add(record)
+            db.commit()
+            db.refresh(record)
+            invoice_id = record.id
+        except Exception:
+            db.rollback()
+            raise
+
+    return {"invoice_id": invoice_id}
