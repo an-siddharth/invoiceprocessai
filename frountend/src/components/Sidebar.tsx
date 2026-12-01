@@ -63,7 +63,6 @@ export default function Sidebar({ activePage, onNavigate }: SidebarProps) {
               <NavIcon name={item.icon} />
             </span>
             <span>{item.label}</span>
-            {item.id === "review" && <span className="sidebar-link-dot" />}
           </button>
         ))}
       </nav>

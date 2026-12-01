@@ -147,9 +147,6 @@ export default function DashboardPage({
             {recentInvoices.map((invoice) => (
               <article className="dashboard-invoice-row" key={invoice.id}>
                 <div className="dashboard-invoice-main">
-                  <span className="dashboard-invoice-mark" aria-hidden="true">
-                    {invoice.vendor_name.slice(0, 1).toUpperCase()}
-                  </span>
                   <div>
                     <strong>{invoice.vendor_name}</strong>
                     <span>{invoice.invoice_number}</span>
