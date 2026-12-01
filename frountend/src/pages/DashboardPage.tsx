@@ -1,4 +1,4 @@
-import SummaryCard from "../components/SummaryCard";
+import SummaryCard from "../components/Summarycard";
 
 export type DashboardInvoice = {
   id: number;
