@@ -1484,3 +1484,384 @@ body,
     padding: 16px;
   }
 }
+
+
+/* =========================================================
+   responsive.css
+   Load this AFTER your main CSS file.
+   ========================================================= */
+
+
+/* ---------- Base fixes (all screen sizes) ---------- */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+img,
+video,
+canvas {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Body fills the remaining height, whatever the header height is */
+.app-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.app-body {
+  flex: 1 0 auto;
+  min-height: 0;
+}
+
+.app-sidebar {
+  min-height: auto;
+}
+
+.dashboard-heading > div,
+.invoices-heading > div {
+  min-width: 0;
+}
+
+.upload-modal {
+  max-height: calc(100vh - 36px);
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
+}
+
+.invoices-table-scroll,
+.po-table-scroll {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+
+/* ---------- Extra large screens (1600px+) ---------- */
+
+@media (min-width: 1600px) {
+  .dashboard-page,
+  .invoices-page,
+  .purchase-orders-page {
+    max-width: 1560px;
+    margin-inline: auto;
+    padding: 40px;
+  }
+
+  .app-sidebar {
+    width: 260px;
+    flex-basis: 260px;
+  }
+}
+
+
+/* ---------- Small laptops and landscape tablets ---------- */
+
+@media (max-width: 1100px) {
+  .app-sidebar {
+    width: 200px;
+    flex-basis: 200px;
+  }
+
+  .dashboard-page,
+  .invoices-page,
+  .purchase-orders-page {
+    padding: 24px 20px;
+  }
+
+  .dashboard-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .po-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+/* ---------- Tablets: compact dashboard rows ---------- */
+
+@media (max-width: 900px) {
+  .dashboard-invoice-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 12px;
+  }
+
+  .dashboard-invoice-main {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .dashboard-invoice-date {
+    display: none;
+  }
+
+  .dashboard-invoice-amount {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .dashboard-status {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+  }
+
+  .app-api-error {
+    margin: 14px 20px 0;
+  }
+}
+
+
+/* ---------- Phones and small tablets: top navigation ---------- */
+
+@media (max-width: 700px) {
+  .app-sidebar {
+    width: 100%;
+    flex: 0 0 auto;
+    padding: 8px 12px;
+    border-bottom: 1px solid #292d25;
+  }
+
+  .app-sidebar .sidebar-nav {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 3px; /* room for the focus outline */
+    scrollbar-width: none;
+  }
+
+  .app-sidebar .sidebar-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Two classes are needed to override your .app-sidebar .sidebar-link rule */
+  .app-sidebar .sidebar-link {
+    width: auto;
+    flex: 1 0 auto;
+    justify-content: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 0 12px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .dashboard-page,
+  .invoices-page,
+  .purchase-orders-page {
+    padding: 20px 14px;
+  }
+
+  .dashboard-heading {
+    flex-wrap: wrap;
+  }
+
+  .invoice-filter select {
+    min-width: 0;
+  }
+
+  /* Keep the first column visible while scrolling tables sideways */
+  .invoices-table th:first-child,
+  .invoices-table td:first-child:not(.invoices-empty),
+  .po-table th:first-child,
+  .po-table td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    box-shadow: 1px 0 0 #292d25;
+  }
+
+  .invoices-table td:first-child:not(.invoices-empty),
+  .po-table td:first-child {
+    max-width: 45vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: #11130f;
+  }
+
+  .invoices-table th:first-child,
+  .po-table th:first-child {
+    background: #191c17;
+  }
+
+  .invoices-table th,
+  .invoices-table td,
+  .po-table th,
+  .po-table td {
+    padding-inline: 12px;
+  }
+
+  .invoices-empty {
+    white-space: normal;
+  }
+
+  .app-api-error {
+    margin: 12px 14px 0;
+  }
+}
+
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 560px) {
+  .app-header {
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .header-right {
+    gap: 10px;
+  }
+
+  .dashboard-heading {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .dashboard-upload-button {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+    font-size: 12px;
+  }
+
+  .dashboard-section-heading,
+  .invoices-table-heading,
+  .po-list-heading {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 14px;
+  }
+
+  /* Upload modal becomes a bottom sheet */
+  .upload-modal-backdrop {
+    place-items: end center;
+    padding: 0;
+  }
+
+  .upload-modal {
+    width: 100%;
+    max-height: 92vh;
+    max-height: 92dvh;
+    padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+    border-radius: 16px 16px 0 0;
+  }
+
+  .upload-dropzone {
+    min-height: 150px;
+  }
+
+  .upload-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .upload-cancel-button,
+  .upload-submit-button {
+    width: 100%;
+    min-height: 44px;
+  }
+}
+
+
+/* ---------- Very small phones (360px and below) ---------- */
+
+@media (max-width: 360px) {
+  .header-brand-name {
+    font-size: 13px;
+  }
+
+  .header-upload-button {
+    padding: 0 8px;
+    font-size: 10px;
+  }
+
+  .app-sidebar .sidebar-link-icon {
+    display: none;
+  }
+
+  .dashboard-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-invoice-mark {
+    display: none;
+  }
+
+  .summary-stat-card {
+    padding: 14px;
+  }
+}
+
+
+/* ---------- Phones in landscape ---------- */
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .upload-modal {
+    max-height: 96vh;
+    max-height: 96dvh;
+  }
+
+  .upload-dropzone {
+    min-height: 110px;
+    padding: 12px;
+  }
+
+  .upload-modal-heading {
+    margin-bottom: 12px;
+  }
+}
+
+
+/* ---------- Touch devices ---------- */
+
+@media (pointer: coarse) {
+  .app-sidebar .sidebar-link,
+  .header-upload-button,
+  .dashboard-upload-button,
+  .po-create-button,
+  .upload-cancel-button,
+  .upload-submit-button,
+  .invoice-action-approve,
+  .invoice-action-reject,
+  .invoice-filter select {
+    min-height: 44px;
+  }
+
+  .upload-modal-close {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+  }
+
+  .header-search {
+    height: 44px;
+  }
+
+  .po-form input {
+    height: 44px;
+  }
+
+  /* 16px stops iOS from zooming in when a field is focused */
+  .header-search input,
+  .po-form input,
+  .invoice-filter select {
+    font-size: 16px;
+  }
+}
+
+
+/* ---------- Notched devices (needs viewport-fit=cover) ---------- */
+
+@supports (padding: max(0px)) {
+  .app-header {
+    padding-left: max(14px, env(safe-area-inset-left), min(3vw, 36px));
+    padding-right: max(14px, env(safe-area-inset-right), min(3vw, 36px));
+  }
+}
