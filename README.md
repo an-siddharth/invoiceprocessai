@@ -1,2 +1,2 @@
-https://github.com/user-attachments/assets/8475989e-b249-48b1-8776-d159753e22ee
+https://github.com/an-siddharth/invoiceprocessai/issues/2#issue-6948121435
 demo video
