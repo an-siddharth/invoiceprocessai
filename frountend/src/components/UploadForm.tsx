@@ -19,8 +19,14 @@ type UploadResult = {
     matched: boolean;
     reason: string;
   };
-  warnings: string[];
-  errors: string[];
+  warnings?: string[];
+  errors?: string[];
+};
+
+type FileResult = {
+  fileName: string;
+  result?: UploadResult;
+  error?: string;
 };
 
 type UploadFormProps = {
@@ -43,75 +49,87 @@ export default function UploadForm({
   onClose,
   onUploaded,
 }: UploadFormProps) {
-  const [file, setFile] = useState<File | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
   const [uploading, setUploading] = useState(false);
+  const [currentIndex, setCurrentIndex] = useState(0);
   const [error, setError] = useState("");
-  const [result, setResult] = useState<UploadResult | null>(null);
+  const [results, setResults] = useState<FileResult[]>([]);
 
   if (!isOpen) return null;
 
   function closeForm() {
     if (uploading) return;
-    setFile(null);
+
+    setFiles([]);
+    setResults([]);
+    setCurrentIndex(0);
     setError("");
-    setResult(null);
     onClose();
   }
 
-  function handleFileChange(selectedFile?: File) {
-    setError("");
-    setResult(null);
+  function handleFileChange(selectedFiles: FileList | null) {
+    const selected = Array.from(selectedFiles ?? []);
+    const validFiles: File[] = [];
+    const invalidMessages: string[] = [];
 
-    if (!selectedFile) {
-      setFile(null);
-      return;
+    for (const file of selected) {
+      if (!file.name.toLowerCase().endsWith(".pdf")) {
+        invalidMessages.push(`${file.name} is not a PDF.`);
+      } else if (file.size > MAX_FILE_SIZE) {
+        invalidMessages.push(`${file.name} is larger than 10 MB.`);
+      } else {
+        validFiles.push(file);
+      }
     }
 
-    if (!selectedFile.name.toLowerCase().endsWith(".pdf")) {
-      setFile(null);
-      setError("Choose a PDF invoice.");
-      return;
-    }
-
-    if (selectedFile.size > MAX_FILE_SIZE) {
-      setFile(null);
-      setError("The PDF must be 10 MB or smaller.");
-      return;
-    }
-
-    setFile(selectedFile);
+    setFiles(validFiles);
+    setResults([]);
+    setCurrentIndex(0);
+    setError(invalidMessages.join(" "));
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!file) return;
+    if (files.length === 0 || uploading) return;
 
     setUploading(true);
     setError("");
+    setResults([]);
 
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
+    for (let index = 0; index < files.length; index += 1) {
+      const file = files[index];
+      setCurrentIndex(index);
 
-      const response = await fetch(`${API_URL}/invoices/upload`, {
-        method: "POST",
-        body: formData,
-      });
+      try {
+        const formData = new FormData();
+        formData.append("file", file);
 
-      if (!response.ok) {
-        throw new Error(await getErrorMessage(response));
+        const response = await fetch(`${API_URL}/invoices/upload`, {
+          method: "POST",
+          body: formData,
+        });
+
+        if (!response.ok) {
+          throw new Error(await getErrorMessage(response));
+        }
+
+        const result: UploadResult = await response.json();
+
+        setResults((previous) => [...previous, { fileName: file.name, result }]);
+        onUploaded(result);
+      } catch (err) {
+        setResults((previous) => [
+          ...previous,
+          {
+            fileName: file.name,
+            error: err instanceof Error ? err.message : "Upload failed.",
+          },
+        ]);
       }
-
-      const uploadResult: UploadResult = await response.json();
-      setResult(uploadResult);
-      onUploaded(uploadResult);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Invoice upload failed.",
-      );
-    } finally {
-      setUploading(false);
     }
+
+    setCurrentIndex(files.length);
+    setUploading(false);
   }
 
   return (
@@ -126,8 +144,9 @@ export default function UploadForm({
         <div className="upload-modal-heading">
           <div>
             <p className="upload-modal-eyebrow">INVOICE PROCESSING</p>
-            <h2 id="upload-modal-title">Upload an invoice</h2>
+            <h2 id="upload-modal-title">Upload invoices</h2>
           </div>
+
           <button
             className="upload-modal-close"
             type="button"
@@ -139,87 +158,104 @@ export default function UploadForm({
           </button>
         </div>
 
-        {!result ? (
-          <form onSubmit={handleSubmit}>
-            <label className="upload-dropzone">
-              <input
-                type="file"
-                accept="application/pdf,.pdf"
-                onChange={(event) => handleFileChange(event.target.files?.[0])}
-                disabled={uploading}
-              />
-              <span className="upload-dropzone-icon" aria-hidden="true">
-                ↑
-              </span>
-              <strong>{file ? file.name : "Choose a PDF invoice"}</strong>
-              <span className="upload-dropzone-hint">
-                PDF format · Maximum file size 10 MB
-              </span>
-            </label>
-
-            {error && <p className="upload-form-error">{error}</p>}
-
-            <div className="upload-form-actions">
-              <button
-                className="upload-cancel-button"
-                type="button"
-                onClick={closeForm}
-                disabled={uploading}
-              >
-                Cancel
-              </button>
-              <button
-                className="upload-submit-button"
-                type="submit"
-                disabled={!file || uploading}
-              >
-                {uploading ? "Processing invoice…" : "Upload and process"}
-              </button>
-            </div>
-          </form>
-        ) : (
-          <div className="upload-result">
-            <span className="upload-result-check" aria-hidden="true">
-              ✓
+        <form onSubmit={handleSubmit}>
+          <label className="upload-dropzone">
+            <input
+              type="file"
+              accept="application/pdf,.pdf"
+              multiple
+              disabled={uploading}
+              onChange={(event) => handleFileChange(event.target.files)}
+            />
+            <span className="upload-dropzone-icon" aria-hidden="true">
+              ↑
             </span>
-            <p className="upload-modal-eyebrow">PROCESSING COMPLETE</p>
-            <h3>{result.invoice_data.vendor_name}</h3>
-            <p className="upload-result-number">
-              {result.invoice_data.invoice_number}
+            <strong>
+              {files.length === 0
+                ? "Choose PDF invoices"
+                : `${files.length} PDF${files.length === 1 ? "" : "s"} selected`}
+            </strong>
+            <span className="upload-dropzone-hint">
+              Select multiple PDFs · Maximum 10 MB each
+            </span>
+          </label>
+
+          {files.length > 0 && results.length === 0 && (
+            <ul className="upload-file-list">
+              {files.map((file) => (
+                <li key={`${file.name}-${file.lastModified}`}>{file.name}</li>
+              ))}
+            </ul>
+          )}
+
+          {error && <p className="upload-form-error">{error}</p>}
+
+          {uploading && (
+            <p className="upload-progress">
+              Processing invoice {currentIndex + 1} of {files.length}:{" "}
+              {files[currentIndex]?.name}
             </p>
-            <span className={`upload-result-status status-${result.status}`}>
-              {result.status.replaceAll("_", " ")}
-            </span>
+          )}
 
-            {result.po_match_result && (
-              <p className="upload-result-reason">
-                PO check: {result.po_match_result.reason}
+          {results.length > 0 && (
+            <div className="upload-batch-results">
+              <p className="upload-modal-eyebrow">
+                {uploading ? "PROCESSING RESULTS" : "BATCH COMPLETE"}
               </p>
-            )}
 
-            {result.warnings.length > 0 && (
-              <p className="upload-result-reason">
-                {result.warnings.join(" · ")}
-              </p>
-            )}
+              {results.map((item, index) => (
+                <div
+                  className={`upload-batch-result ${
+                    item.error ? "has-error" : ""
+                  }`}
+                  key={`${item.fileName}-${index}`}
+                >
+                  <div>
+                    <strong>
+                      {item.result?.invoice_data.invoice_number ?? item.fileName}
+                    </strong>
+                    <span>
+                      {item.error
+                        ? item.error
+                        : item.result?.invoice_data.vendor_name}
+                    </span>
+                  </div>
 
-            {result.errors.length > 0 && (
-              <p className="upload-form-error">
-                {result.errors.join(" · ")}
-              </p>
-            )}
-
-            <div className="upload-form-actions">
-              <button
-                className="upload-submit-button"
-                type="button"
-                onClick={closeForm}
-              >
-                Done
-              </button>
+                  {item.result && (
+                    <span
+                      className={`upload-result-status status-${item.result.status}`}
+                    >
+                      {item.result.status.replaceAll("_", " ")}
+                    </span>
+                  )}
+                </div>
+              ))}
             </div>
+          )}
+
+          <div className="upload-form-actions">
+            <button
+              className="upload-cancel-button"
+              type="button"
+              onClick={closeForm}
+              disabled={uploading}
+            >
+              {results.length > 0 && !uploading ? "Done" : "Cancel"}
+            </button>
+
+            <button
+              className="upload-submit-button"
+              type="submit"
+              disabled={files.length === 0 || uploading || results.length > 0}
+            >
+              {uploading
+                ? "Processing…"
+                : results.length > 0
+                  ? "Batch complete"
+                  : `Process ${files.length || ""} invoice${files.length === 1 ? "" : "s"}`}
+            </button>
           </div>
-        )}
+        </form>
       </section>
     </div>
   );

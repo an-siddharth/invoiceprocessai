@@ -1019,6 +1019,70 @@ body,
   font-size: 12px;
 }
 
+.upload-file-list {
+  max-height: 120px;
+  overflow-y: auto;
+  margin: 12px 0 0;
+  padding: 0 0 0 18px;
+  color: #d9ded3;
+  font-size: 11px;
+}
+
+.upload-file-list li {
+  padding: 4px 0;
+  overflow-wrap: anywhere;
+}
+
+.upload-progress {
+  margin: 14px 0 0;
+  color: #a8e63d;
+  font-size: 12px;
+}
+
+.upload-batch-results {
+  max-height: 230px;
+  overflow-y: auto;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #292d25;
+}
+
+.upload-batch-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #252920;
+}
+
+.upload-batch-result > div {
+  min-width: 0;
+}
+
+.upload-batch-result strong,
+.upload-batch-result > div > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upload-batch-result strong {
+  color: #fff;
+  font-size: 12px;
+}
+
+.upload-batch-result > div > span {
+  margin-top: 4px;
+  color: #aeb4a5;
+  font-size: 10px;
+}
+
+.upload-batch-result.has-error > div > span {
+  color: #ff9c91;
+}
+
 /*===================================================================================================
 ================================================================================================================
 =============================================invoicepage=======================================================
